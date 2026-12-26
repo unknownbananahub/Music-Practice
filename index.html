@@ -1678,29 +1678,35 @@
     // =========================================================================
     // 3. STATE PERSISTENCE (notebookAppApi)
     // =========================================================================
+    const LOCAL_STORAGE_KEY = `guitar_piano_practice_center_v1`;
+
     async function persistState() {
-      if (!window.notebookAppApi || typeof window.notebookAppApi.setAppState !== `function`) return;
+      const stateSnapshot = {
+        instrument: appState.instrument,
+        pillar: appState.pillar,
+        course: appState.course,
+        bpm: appState.bpm,
+        keyIndex: appState.keyIndex,
+        perspective: appState.perspective,
+        backingMode: appState.backingMode,
+        drumStyle: appState.drumStyle,
+        takadimiSubdiv: appState.takadimiSubdiv,
+        takadimiAuto: appState.takadimiAuto,
+        drumVolume: appState.drumVolume,
+        pianoVolume: appState.pianoVolume,
+        logs: appState.logs
+      };
+
       try {
-        await window.notebookAppApi.setAppState({
-          instrument: appState.instrument,
-          pillar: appState.pillar,
-          course: appState.course,
-          bpm: appState.bpm,
-          keyIndex: appState.keyIndex,
-          perspective: appState.perspective,
-          backingMode: appState.backingMode,
-          drumStyle: appState.drumStyle,
-          takadimiSubdiv: appState.takadimiSubdiv,
-          takadimiAuto: appState.takadimiAuto,
-          drumVolume: appState.drumVolume,
-          pianoVolume: appState.pianoVolume,
-          logs: appState.logs
-        });
-      } catch (err) {
-        // Fail quietly in non-hosted previews
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(stateSnapshot));
+      } catch (err) {}
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        try {
+          await window.notebookAppApi.setAppState(stateSnapshot);
+        } catch (err) {}
       }
     }
-
     function applyRestoredState(saved) {
       if (!saved || typeof saved !== `object`) return;
       if (saved.instrument === `Guitar` || saved.instrument === `Piano`) appState.instrument = saved.instrument;
@@ -3281,14 +3287,26 @@
       highlightFocusedPillarCard();
     }
 
-    async function initApp() {
+   async function initApp() {
+      let restored = false;
+
       if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
         try {
           const saved = await window.notebookAppApi.getAppState();
-          applyRestoredState(saved);
-        } catch (err) {
-          // Proceed with defaults
-        }
+          if (saved) {
+            applyRestoredState(saved);
+            restored = true;
+          }
+        } catch (err) {}
+      }
+
+      if (!restored) {
+        try {
+          const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+          if (raw) {
+            applyRestoredState(JSON.parse(raw));
+          }
+        } catch (err) {}
       }
 
       syncControlsFromState();
