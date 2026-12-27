@@ -1776,106 +1776,160 @@
       persistState();
     }
 
-    // Realistic Synthesized Kick Drum
+   // Shared subtle room-glue compressor for the drum kit
+    let drumBusComp = null;
+    function getDrumBus() {
+      if (!audioCtx || !drumGain) return null;
+      if (!drumBusComp) {
+        drumBusComp = audioCtx.createDynamicsCompressor();
+        drumBusComp.threshold.setValueAtTime(-16, audioCtx.currentTime);
+        drumBusComp.knee.setValueAtTime(12, audioCtx.currentTime);
+        drumBusComp.ratio.setValueAtTime(3.5, audioCtx.currentTime);
+        drumBusComp.attack.setValueAtTime(0.004, audioCtx.currentTime);
+        drumBusComp.release.setValueAtTime(0.12, audioCtx.currentTime);
+        drumBusComp.connect(drumGain);
+      }
+      return drumBusComp;
+    }
+
+    // Acoustic Kick Drum (sub thump + beater click + slight pitch punch)
     function playKick(time, vel) {
-      if (!audioCtx || !drumGain) return;
+      const bus = getDrumBus();
+      if (!bus || !noiseBuffer) return;
+
+      // 1. Sub body thump
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
       osc.type = `sine`;
-      osc.frequency.setValueAtTime(145, time);
-      osc.frequency.exponentialRampToValueAtTime(48, time + 0.085);
+      osc.frequency.setValueAtTime(160, time);
+      osc.frequency.exponentialRampToValueAtTime(52, time + 0.055);
+      osc.frequency.exponentialRampToValueAtTime(38, time + 0.22);
 
       gain.gain.setValueAtTime(0.001, time);
-      gain.gain.linearRampToValueAtTime(0.9 * vel, time + 0.004);
-      gain.gain.exponentialRampToValueAtTime(0.001, time + 0.28);
+      gain.gain.linearRampToValueAtTime(0.95 * vel, time + 0.003);
+      gain.gain.exponentialRampToValueAtTime(0.001, time + 0.34);
 
       osc.connect(gain);
-      gain.connect(drumGain);
+      gain.connect(bus);
       osc.start(time);
-      osc.stop(time + 0.3);
+      osc.stop(time + 0.36);
 
-      // Beater transient click
-      const click = audioCtx.createOscillator();
-      const clickGain = audioCtx.createGain();
-      click.type = `triangle`;
-      click.frequency.setValueAtTime(320, time);
-      click.frequency.exponentialRampToValueAtTime(85, time + 0.022);
-      clickGain.gain.setValueAtTime(0.28 * vel, time);
-      clickGain.gain.exponentialRampToValueAtTime(0.001, time + 0.025);
-      click.connect(clickGain);
-      clickGain.connect(drumGain);
-      click.start(time);
-      click.stop(time + 0.03);
+      // 2. Beater skin slap (short bandpassed noise burst)
+      const slap = audioCtx.createBufferSource();
+      slap.buffer = noiseBuffer;
+      const slapFilter = audioCtx.createBiquadFilter();
+      slapFilter.type = `bandpass`;
+      slapFilter.frequency.setValueAtTime(2400, time);
+      slapFilter.Q.setValueAtTime(1.4, time);
+
+      const slapGain = audioCtx.createGain();
+      slapGain.gain.setValueAtTime(0.28 * vel, time);
+      slapGain.gain.exponentialRampToValueAtTime(0.001, time + 0.018);
+
+      slap.connect(slapFilter);
+      slapFilter.connect(slapGain);
+      slapGain.connect(bus);
+      slap.start(time);
+      slap.stop(time + 0.025);
     }
 
-    // Realistic Synthesized Snare Drum
+    // Acoustic Snare Drum (woody shell + crispy snare wire sizzle)
     function playSnare(time, vel) {
-      if (!audioCtx || !drumGain || !noiseBuffer) return;
-      // Snare wires (filtered noise)
+      const bus = getDrumBus();
+      if (!bus || !noiseBuffer) return;
+
+      // 1. Snare wire rattle
       const noise = audioCtx.createBufferSource();
       noise.buffer = noiseBuffer;
+
+      const hp = audioCtx.createBiquadFilter();
+      hp.type = `highpass`;
+      hp.frequency.setValueAtTime(1100, time);
+
       const bp = audioCtx.createBiquadFilter();
-      bp.type = `bandpass`;
-      bp.frequency.setValueAtTime(1850, time);
-      bp.Q.setValueAtTime(0.85, time);
+      bp.type = `peaking`;
+      bp.frequency.setValueAtTime(3200, time);
+      bp.Q.setValueAtTime(0.9, time);
+      bp.gain.setValueAtTime(6, time);
 
       const noiseGain = audioCtx.createGain();
-      noiseGain.gain.setValueAtTime(0.48 * vel, time);
-      noiseGain.gain.exponentialRampToValueAtTime(0.001, time + 0.16);
+      noiseGain.gain.setValueAtTime(0.001, time);
+      noiseGain.gain.linearRampToValueAtTime(0.62 * vel, time + 0.003);
+      noiseGain.gain.exponentialRampToValueAtTime(0.001, time + 0.19);
 
-      noise.connect(bp);
+      noise.connect(hp);
+      hp.connect(bp);
       bp.connect(noiseGain);
-      noiseGain.connect(drumGain);
+      noiseGain.connect(bus);
       noise.start(time);
-      noise.stop(time + 0.17);
+      noise.stop(time + 0.21);
 
-      // Snare shell body
+      // 2. Drum shell tone
       const body = audioCtx.createOscillator();
       const bodyGain = audioCtx.createGain();
       body.type = `triangle`;
-      body.frequency.setValueAtTime(195, time);
-      body.frequency.exponentialRampToValueAtTime(125, time + 0.06);
-      bodyGain.gain.setValueAtTime(0.32 * vel, time);
-      bodyGain.gain.exponentialRampToValueAtTime(0.001, time + 0.11);
+      body.frequency.setValueAtTime(235, time);
+      body.frequency.exponentialRampToValueAtTime(145, time + 0.045);
+
+      bodyGain.gain.setValueAtTime(0.38 * vel, time);
+      bodyGain.gain.exponentialRampToValueAtTime(0.001, time + 0.12);
+
       body.connect(bodyGain);
-      bodyGain.connect(drumGain);
+      bodyGain.connect(bus);
       body.start(time);
-      body.stop(time + 0.12);
+      body.stop(time + 0.13);
     }
 
-    // Realistic Synthesized Hi-Hat / Ride Cymbal
+    // Metallic Hi-Hat & Ride Cymbal (inharmonic oscillators + filtered noise)
     function playCymbal(time, vel, mode) {
-      if (!audioCtx || !drumGain || !noiseBuffer) return;
+      const bus = getDrumBus();
+      if (!bus || !noiseBuffer) return;
+
+      const isRide = mode === `ride`;
+      const isOpen = mode === `open`;
+      const decay = isRide ? 0.34 : (isOpen ? 0.16 : 0.048);
+
+      // Filtered noise shimmer
       const noise = audioCtx.createBufferSource();
       noise.buffer = noiseBuffer;
       const hp = audioCtx.createBiquadFilter();
       hp.type = `highpass`;
-      hp.frequency.setValueAtTime(mode === `ride` ? 5400 : 7200, time);
+      hp.frequency.setValueAtTime(isRide ? 5800 : 7800, time);
 
-      const decay = mode === `ride` ? 0.22 : (mode === `open` ? 0.14 : 0.045);
-      const gain = audioCtx.createGain();
-      gain.gain.setValueAtTime(0.24 * vel, time);
-      gain.gain.exponentialRampToValueAtTime(0.001, time + decay);
+      const nGain = audioCtx.createGain();
+      nGain.gain.setValueAtTime(0.001, time);
+      nGain.gain.linearRampToValueAtTime((isRide ? 0.18 : 0.22) * vel, time + 0.002);
+      nGain.gain.exponentialRampToValueAtTime(0.001, time + decay);
 
       noise.connect(hp);
-      hp.connect(gain);
-      gain.connect(drumGain);
+      hp.connect(nGain);
+      nGain.connect(bus);
       noise.start(time);
       noise.stop(time + decay + 0.02);
 
-      // Subtle metallic shimmer for ride ping on beat 1
-      if (mode === `ride`) {
-        const ping = audioCtx.createOscillator();
-        const pingGain = audioCtx.createGain();
-        ping.type = `sine`;
-        ping.frequency.setValueAtTime(3280, time);
-        pingGain.gain.setValueAtTime(0.045 * vel, time);
-        pingGain.gain.exponentialRampToValueAtTime(0.001, time + 0.18);
-        ping.connect(pingGain);
-        pingGain.connect(drumGain);
-        ping.start(time);
-        ping.stop(time + 0.19);
-      }
+      // Metallic bell partials (what makes cymbals sound real instead of static)
+      const ratios = isRide ? [263, 392, 540, 795] : [304, 442, 628];
+      const metalFilter = audioCtx.createBiquadFilter();
+      metalFilter.type = `bandpass`;
+      metalFilter.frequency.setValueAtTime(isRide ? 6200 : 9500, time);
+      metalFilter.Q.setValueAtTime(isRide ? 1.8 : 2.2, time);
+
+      const mGain = audioCtx.createGain();
+      mGain.gain.setValueAtTime(0.001, time);
+      mGain.gain.linearRampToValueAtTime((isRide ? 0.075 : 0.055) * vel, time + 0.002);
+      mGain.gain.exponentialRampToValueAtTime(0.001, time + (isRide ? 0.42 : decay));
+
+      metalFilter.connect(mGain);
+      mGain.connect(bus);
+
+      ratios.forEach((baseFreq) => {
+        const osc = audioCtx.createOscillator();
+        osc.type = `square`;
+        osc.frequency.setValueAtTime(baseFreq * (isRide ? 1.55 : 2.1), time);
+        osc.connect(metalFilter);
+        osc.start(time);
+        osc.stop(time + (isRide ? 0.44 : decay + 0.02));
+      });
     }
 
     // Warm Web Piano Synthesizer (single note)
@@ -2362,7 +2416,7 @@
       const deg1 = notes[0];
       const deg6 = notes[5];
       const headerBadge = document.getElementById(`header-key-badge`);
-      const expEl = document.getElementById(\key-explanation`);
+      const expEl = document.getElementById(`key-explanation`);
       if (headerBadge) {
         headerBadge.textContent = appState.perspective === `major`
           ? `${deg1} Major · 1 = ${deg1} · 6 = ${deg6}`
