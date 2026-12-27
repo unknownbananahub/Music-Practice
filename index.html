@@ -928,7 +928,7 @@
     <!-- 1. MASTHEAD -->
     <header class="masthead">
       <div>
-        <span class="label">Improvise For Real Notebook &amp; Studio</span>
+        <span class="label">Music Notebook &amp; Studio</span>
         <h1 class="headline display-title">Guitar &amp; Piano <strong>Practice Command Center</strong></h1>
         <p class="caption-sage">One calm page to choose a block, hear the groove, see the tonal numbers, and log every minute.</p>
       </div>
@@ -1142,7 +1142,7 @@
       <div class="panel">
         <div class="panel-header-row">
           <div>
-            <span class="label">All 12 Keys · IFR Tonal Center &amp; Harmony</span>
+            <span class="label">All 12 Keys · Tonal Center &amp; Harmony</span>
             <h2 class="headline section-title">Piano <strong>Drones &amp; Grooves</strong></h2>
           </div>
           <button type="button" class="btn btn--compact" id="btn-drone-toggle" onclick="toggleDronePlayback()">Play Drone / Track</button>
@@ -1153,7 +1153,7 @@
 
         <div class="session-meta-grid">
           <div class="field-group">
-            <span class="label">IFR Tonal Perspective</span>
+            <span class="label">Tonal Perspective</span>
             <div class="segmented-pair">
               <button type="button" class="btn btn--compact btn--active" id="perspective-major" onclick="setPerspective('major')">Major (1)</button>
               <button type="button" class="btn btn--compact" id="perspective-minor" onclick="setPerspective('minor')">Rel. Minor (6)</button>
@@ -1177,7 +1177,7 @@
         </div>
 
         <div style="margin-top: var(--space-md);">
-          <span class="label" id="ifr-key-explanation">In D Major: D = 1 (Major), B = 6 (Relative Minor). Never re-number minor keys to 1.</span>
+          <span class="label" id="key-explanation">In D Major: D = 1 (Major), B = 6 (Relative Minor). Never re-number minor keys to 1.</span>
           <div class="progression-strip" id="progression-strip"></div>
         </div>
       </div>
@@ -1188,13 +1188,13 @@
       <div class="instrument-toolbar">
         <div>
           <span class="label">Interactive Fretboard &amp; Keyboard · Click Any Note to Audition</span>
-          <h2 class="headline section-title" id="instruments-heading">IFR <strong>Instrument Map</strong></h2>
+          <h2 class="headline section-title" id="instruments-heading"><strong>Instrument Map</strong></h2>
         </div>
         <div class="toolbar-controls">
           <div class="field-group">
             <label class="label" for="diagram-label-mode">Note Labels</label>
             <select id="diagram-label-mode" class="select-control" onchange="renderInstrumentDiagrams()">
-              <option value="ifr">IFR Tonal Numbers (1–7)</option>
+              <option value="ifr">Tonal Numbers (1–7)</option>
               <option value="notes">Note Names (C, D, E…)</option>
               <option value="both">Both (1 · D)</option>
             </select>
@@ -1217,7 +1217,7 @@
       <div class="ear-drill-bar">
         <div style="display: flex; align-items: center; gap: var(--space-sm); flex-wrap: wrap;">
           <span class="tag-pill">Ear &amp; Speech Prompt</span>
-          <span id="ear-prompt-status">Hear a short 3-note IFR melody in the current key, sing it back, then find it on your instrument.</span>
+          <span id="ear-prompt-status">Hear a short 3-note melody in the current key, sing it back, then find it on your instrument.</span>
         </div>
         <div style="display: flex; gap: var(--space-xs); flex-wrap: wrap;">
           <button type="button" class="btn btn--compact btn--primary" onclick="playNewEarPhrase()">New Ear Phrase</button>
@@ -1311,8 +1311,8 @@
           <ul class="drill-list">
             <li class="drill-item">
               <div class="drill-item-top">
-                <span class="drill-title">IFR Tonal Numbers &amp; Melodies by Ear</span>
-                <button type="button" class="btn btn--compact" onclick="activateDrill('Ear, Melody & Musical Speech', 'IFR Tonal Numbers & Melodies by Ear', 60, 'scale')">Load Drill</button>
+                <span class="drill-title">Tonal Numbers &amp; Melodies by Ear</span>
+                <button type="button" class="btn btn--compact" onclick="activateDrill('Ear, Melody & Musical Speech', 'Tonal Numbers & Melodies by Ear', 60, 'scale')">Load Drill</button>
               </div>
               <p class="drill-desc">Anchor to the drone: in C Major, C = 1 and A = 6; in A minor, A = 6 and C = 1 (never re-number minor keys to 1). Use the Ear Phrase button above.</p>
             </li>
@@ -1382,7 +1382,7 @@
                 <span class="drill-title">Autumn Leaves (4 - 7 - 3 - 6 - 2 - 5 - 1)</span>
                 <button type="button" class="btn btn--compact" onclick="activateProgressionDrill('prog-autumn', 'Repertoire & Jazz Standards', 'Autumn Leaves Guide Tones & Phrasing')">Load Progression</button>
               </div>
-              <p class="drill-desc">Play in relative IFR numbers without shifting your home key: move smoothly from 4m7 &rarr; 7&sup7; &rarr; 3maj7 &rarr; 6maj7 &rarr; 2&oslash;7 &rarr; 5&sup7; &rarr; 1m.</p>
+              <p class="drill-desc">Play in relative major numbers without shifting your home key: move smoothly from 4m7 &rarr; 7&sup7; &rarr; 3maj7 &rarr; 6maj7 &rarr; 2&oslash;7 &rarr; 5&sup7; &rarr; 1m.</p>
             </li>
             <li class="drill-item">
               <div class="drill-item-top">
@@ -1527,7 +1527,7 @@
     </section>
 
     <footer class="sources-footer">
-      <strong>Grounded Sources &amp; Methods:</strong> Relative major-based tonal numbering follows the Improvise For Real (IFR) method (minor keys centered on degree 6, never re-numbered to 1). Warm-up patterns reference Nicolas Fresard&apos;s transcription of Mateus Asato&apos;s Warm-up Routine and Guitar Exercises for Dummies; rhythmic syllables follow the Takadimi Short Guide; chord progressions and rhythmic notation draw from Essential Music Theory for Guitarists, Guitar All-in-One for Dummies, and the D-major 6-5-3-4 (Bm-A-F&sharp;m-G) harmonic analysis.
+      <strong>Grounded Sources &amp; Methods:</strong> Relative major-based tonal numbering keeps minor keys centered on degree 6, never re-numbered to 1. Warm-up patterns reference Nicolas Fresard&apos;s transcription of Mateus Asato&apos;s Warm-up Routine and Guitar Exercises for Dummies; rhythmic syllables follow the Takadimi Short Guide; chord progressions and rhythmic notation draw from Essential Music Theory for Guitarists, Guitar All-in-One for Dummies, and the D-major 6-5-3-4 (Bm-A-F&sharp;m-G) harmonic analysis.
     </footer>
   </main>
 
@@ -2362,7 +2362,7 @@
       const deg1 = notes[0];
       const deg6 = notes[5];
       const headerBadge = document.getElementById(`header-key-badge`);
-      const expEl = document.getElementById(`ifr-key-explanation`);
+      const expEl = document.getElementById(\key-explanation`);
       if (headerBadge) {
         headerBadge.textContent = appState.perspective === `major`
           ? `${deg1} Major · 1 = ${deg1} · 6 = ${deg6}`
@@ -2372,7 +2372,7 @@
         if (appState.perspective === `major`) {
           expEl.textContent = `Key of ${deg1} Major: ${deg1} = 1 (Major Home), ${deg6} = 6 (Relative Minor). Scale: ${notes.join(` · `)}.`;
         } else {
-          expEl.textContent = `Key of ${deg6} Minor (IFR Relative Major system): ${deg6} = 6 (Minor Home), ${deg1} = 1 (Relative Major). Never re-number minor to 1.`;
+          expEl.textContent = `Key of ${deg6} Minor (Relative Major system): ${deg6} = 6 (Minor Home), ${deg1} = 1 (Relative Major). Never re-number minor to 1.`;
         }
       }
     }
@@ -2646,7 +2646,7 @@
       playInstrumentNote(midi, true);
       const readout = document.getElementById(`last-played-note`);
       if (readout) {
-        readout.textContent = `Guitar · String ${strLabel} Fret ${fret} · ${noteName} (IFR ${degree})`;
+        readout.textContent = `Guitar · String ${strLabel} Fret ${fret} · ${noteName} (Degree ${degree})`;
       }
     }
 
@@ -2655,7 +2655,7 @@
       const readout = document.getElementById(`last-played-note`);
       const octave = Math.floor(midi / 12) - 1;
       if (readout) {
-        readout.textContent = `Piano · ${noteName}${octave} · IFR ${degree}`;
+        readout.textContent = `Piano · ${noteName}${octave} · Degree ${degree}`;
       }
     }
 
@@ -2703,7 +2703,7 @@
       const nums = currentEarPhrase.map((n) => n.degree).join(` – `);
       const names = currentEarPhrase.map((n) => KEY_SPELLINGS[appState.keyIndex][n.degree - 1]).join(` – `);
       if (status) {
-        status.textContent = `Answer: IFR Numbers [ ${nums} ] · Notes ( ${names} )`;
+        status.textContent = `Answer: Tonal Numbers [ ${nums} ] · Notes ( ${names} )`;
       }
     }
 
@@ -2901,7 +2901,7 @@
 
       const quickMap = {
         'Fretboard & Harmony': [`Asato Warm-Up + Triads along the neck`, 72, `thirds`],
-        'Ear, Melody & Musical Speech': [`IFR Call & Response + Ear Phrase`, 60, `scale`],
+        'Ear, Melody & Musical Speech': [`Call & Response + Ear Phrase`, 60, `scale`],
         'Rhythm & Technique': [`Takadimi 2-Bar Subdivision Switching`, 64, `chord`],
         'Repertoire & Jazz Standards': [`Autumn Leaves / 2-5-1 Guide Tones`, 68, `chord`]
       };
