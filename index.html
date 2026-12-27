@@ -1165,15 +1165,29 @@
           </div>
         </div>
 
-        <div class="field-group" style="margin-top: var(--space-md);">
-          <label class="label" for="backing-mode">Drone / Backing Progression</label>
-          <select id="backing-mode" class="select-control" onchange="onBackingModeChange()">
-            <option value="drone-open">Piano Drone · Open 1 + 5 (Pure Ear Anchor)</option>
-            <option value="drone-pad">Piano Drone · Warm 1-3-5-7 Tonal Pad</option>
-            <option value="prog-251">Backing Track · ii – V – I (2 - 5 - 1)</option>
-            <option value="prog-6534">Backing Track · vi – V – iii – IV (6 - 5 - 3 - 4)</option>
-            <option value="prog-autumn">Backing Track · Autumn Leaves (4 - 7 - 3 - 6 - 2 - 5 - 1)</option>
-          </select>
+        <div class="session-meta-grid" style="margin-top: var(--space-md);">
+          <div class="field-group">
+            <label class="label" for="drone-mode">1. Continuous Drone (Ear Anchor)</label>
+            <select id="drone-mode" class="select-control" onchange="onDroneModeChange()">
+              <option value="drone-open">Open 1 + 5 Drone</option>
+              <option value="drone-pad">Warm 1-3-5-7 Pad</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="label" for="backing-mode">2. Chord Progression Track</label>
+            <select id="backing-mode" class="select-control" onchange="onBackingModeChange()">
+              <option value="off">Off (Drone / Drums Only)</option>
+              <option value="prog-251">ii – V – I (2 - 5 - 1)</option>
+              <option value="prog-6534">vi – V – iii – IV (6 - 5 - 3 - 4)</option>
+              <option value="prog-1645">I – vi – IV – V (1 - 6 - 4 - 5)</option>
+              <option value="prog-1564">I – V – vi – IV (1 - 5 - 6 - 4)</option>
+              <option value="prog-autumn">Autumn Leaves (2 - 5 - 1 - 4 - 7 - 3 - 6)</option>
+              <option value="prog-blues">12-Bar Blues (1 - 4 - 5)</option>
+            </select>
+          </div>
+        </div>
+        <div style="display: flex; gap: var(--space-sm); margin-top: var(--space-sm); flex-wrap: wrap;">
+          <button type="button" class="btn btn--compact" id="btn-prog-toggle" onclick="toggleProgressionTrack()">Play Progression Track</button>
         </div>
 
         <div style="margin-top: var(--space-md);">
@@ -1213,7 +1227,7 @@
         </div>
       </div>
 
-      <!-- IFR Ear Training Prompt Bar -->
+      <!-- Ear Training Prompt Bar -->
       <div class="ear-drill-bar">
         <div style="display: flex; align-items: center; gap: var(--space-sm); flex-wrap: wrap;">
           <span class="tag-pill">Ear &amp; Speech Prompt</span>
@@ -1535,7 +1549,7 @@
 
   <script>
     // =========================================================================
-    // 1. MUSIC THEORY, IFR TONAL NUMBERS & INSTRUMENT DATA
+    // 1. MUSIC THEORY, TONAL NUMBERS & INSTRUMENT DATA
     // =========================================================================
     const CHROMATIC_NOTES = [`C`, `C♯`, `D`, `E♭`, `E`, `F`, `F♯`, `G`, `A♭`, `A`, `B♭`, `B`];
 
@@ -1584,7 +1598,7 @@
     };
     const SUBDIV_ORDER = [`quarter`, `eighth`, `triplet`, `sixteenth`];
 
-    // Progressions defined by IFR scale degree (1-7) and optional seventh quality
+    // Progressions defined by scale degree (1-7) and optional seventh quality
     const PROGRESSIONS = {
       'drone-open': {
         name: `Open Drone (1 + 5)`,
@@ -1610,6 +1624,41 @@
           { deg: 5, quality: ``, notes: [7, 11, 14] },
           { deg: 3, quality: `m`, notes: [4, 7, 11] },
           { deg: 4, quality: ``, notes: [5, 9, 12] }
+        ]
+      },
+      'prog-1645': {
+        name: `I – vi – IV – V`,
+        bars: [
+          { deg: 1, quality: `maj7`, notes: [0, 4, 7, 11] },
+          { deg: 6, quality: `m7`, notes: [9, 12, 16, 19] },
+          { deg: 4, quality: `maj7`, notes: [5, 9, 12, 16] },
+          { deg: 5, quality: `7`, notes: [7, 11, 14, 17] }
+        ]
+      },
+      'prog-1564': {
+        name: `I – V – vi – IV`,
+        bars: [
+          { deg: 1, quality: ``, notes: [0, 4, 7] },
+          { deg: 5, quality: ``, notes: [7, 11, 14] },
+          { deg: 6, quality: `m`, notes: [9, 12, 16] },
+          { deg: 4, quality: ``, notes: [5, 9, 12] }
+        ]
+      },
+      'prog-blues': {
+        name: `12-Bar Blues (1 - 4 - 5)`,
+        bars: [
+          { deg: 1, quality: `7`, notes: [0, 4, 7, 10] },
+          { deg: 1, quality: `7`, notes: [0, 4, 7, 10] },
+          { deg: 1, quality: `7`, notes: [0, 4, 7, 10] },
+          { deg: 1, quality: `7`, notes: [0, 4, 7, 10] },
+          { deg: 4, quality: `7`, notes: [5, 9, 12, 15] },
+          { deg: 4, quality: `7`, notes: [5, 9, 12, 15] },
+          { deg: 1, quality: `7`, notes: [0, 4, 7, 10] },
+          { deg: 1, quality: `7`, notes: [0, 4, 7, 10] },
+          { deg: 5, quality: `7`, notes: [7, 11, 14, 17] },
+          { deg: 4, quality: `7`, notes: [5, 9, 12, 15] },
+          { deg: 1, quality: `7`, notes: [0, 4, 7, 10] },
+          { deg: 5, quality: `7`, notes: [7, 11, 14, 17] }
         ]
       },
       'prog-autumn': {
@@ -1663,6 +1712,8 @@
 
     let transportRunning = false;
     let droneRunning = false;
+    let progRunning = false;
+    let droneMode = `drone-open`;
     let droneNodes = [];
     let schedulerId = null;
     let nextTickTime = 0;
@@ -2100,6 +2151,25 @@
         stopDroneVoices();
       }
     }
+   
+    function onDroneModeChange() {
+      const sel = document.getElementById(`drone-mode`);
+      if (sel) droneMode = sel.value;
+      if (droneRunning) startDroneVoices();
+    }
+
+    function toggleProgressionTrack() {
+      ensureAudioContext();
+      progRunning = !progRunning;
+      const btn = document.getElementById(`btn-prog-toggle`);
+      if (btn) {
+        btn.textContent = progRunning ? `Stop Progression Track` : `Play Progression Track`;
+        btn.classList.toggle(`btn--active`, progRunning);
+      }
+      if (progRunning && !transportRunning) {
+        toggleAudioTransport();
+      }
+    }
 
     function onBackingModeChange() {
       const sel = document.getElementById(`backing-mode`);
@@ -2224,7 +2294,7 @@
       }
 
       // Schedule Backing Track Progression Chords on beat 0 & beat 2 (if active)
-      if (droneRunning && !appState.backingMode.startsWith(`drone`) && subStep === 0) {
+      if (progRunning && !appState.backingMode.startsWith(`drone`) && subStep === 0) {
         const prog = PROGRESSIONS[appState.backingMode];
         if (prog && prog.bars.length > 0) {
           const chordIdx = barIdx % prog.bars.length;
@@ -2377,7 +2447,7 @@
     }
 
     // =========================================================================
-    // 5. KEY / IFR TONAL PERSPECTIVE & PROGRESSION STRIP
+    // 5. KEY / TONAL PERSPECTIVE & PROGRESSION STRIP
     // =========================================================================
     function renderKeyButtons() {
       const container = document.getElementById(`key-selector-grid`);
@@ -2714,7 +2784,7 @@
     }
 
     // =========================================================================
-    // 7. EAR & MELODY PHRASE GENERATOR (IFR EAR TRAINING)
+    // 7. EAR & MELODY PHRASE GENERATOR (EAR TRAINING)
     // =========================================================================
     function playNewEarPhrase() {
       const ctx = ensureAudioContext();
